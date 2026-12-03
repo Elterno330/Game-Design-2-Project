@@ -22,12 +22,10 @@ public class EnemyAI : MonoBehaviour
     public float patrolWaitTime = 2f;
 
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         currentState = EnemyState.Patrol;
         agent = GetComponent<NavMeshAgent>();
-        //this.gameObject.SetActive(false);
     }
 
     public enum EnemyState
@@ -42,6 +40,13 @@ public class EnemyAI : MonoBehaviour
     {
         this.gameObject.SetActive(true);
     }
+
+    public void deactivateWerewolf()
+    {
+        this.gameObject.SetActive(false);
+    }
+
+
 
     bool CanSeePlayer()
     {

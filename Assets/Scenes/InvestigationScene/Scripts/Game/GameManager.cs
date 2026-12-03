@@ -12,6 +12,7 @@ public class GameManager : MonoBehaviour
     public GameObject nightPlane;
     public NPCDialog NPCDialog;
     public Player player;
+    public EnemyAI enemyAI;
     Vector3 startingPosition = new Vector3(0, 0, 0);
     Quaternion startingRotation;
     public bool choosingSuspect = false;
@@ -40,30 +41,20 @@ public class GameManager : MonoBehaviour
 
     public void nightTransition()
     {
-        // Handle the transition to night time
-        Debug.Log("Transitioning to night time...");
         nightTime = true;
-        nightPlane.SetActive(true);
-        NPCDialog.dialog.gameObject.SetActive(true);
-        NPCDialog.backgroundBox.SetActive(false);
-        NPCDialog.dialog.text = "The Moon Rises, and the Night Falls";
-        StartCoroutine(HideNightScreenAfterDelay());
-        StartCoroutine(nightTimeClock());
+        player.walkIn3D = false;
+        player.dayCamera.enabled = false;
+        player.nightCamera.enabled = true;
+        enemyAI.activateWerewolf();
     }
 
     public void dayTransition()
     {
-        // Handle the transition to day time
-        Debug.Log("Transitioning to day time...");
         nightTime = false;
-        numberOfActions = 5;
-        nightPlane.SetActive(true);
-        NPCDialog.dialog.gameObject.SetActive(true);
-        NPCDialog.backgroundBox.SetActive(false);
-        NPCDialog.dialog.text = "The Sun Rises, and a New Day Begins";
-        StartCoroutine(HideNightScreenAfterDelay());
-        player.transform.position = startingPosition;
-        player.transform.rotation = startingRotation;
+        player.walkIn3D = true;
+        player.dayCamera.enabled = true;
+        player.nightCamera.enabled = false;
+        enemyAI.deactivateWerewolf();
     }
 
     public void accusation()

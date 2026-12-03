@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
@@ -126,7 +127,7 @@ public class MansionPrototype : MonoBehaviour
         if (endingRoot.activeSelf) return;
         if (IsTransitioning)
         {
-            TickDayTransition(Time.unscaledDeltaTime);
+            StartCoroutine(TickDayTransition(Time.unscaledDeltaTime));
             return;
         }
         if (journal.BlocksWorldInput) return;
@@ -244,27 +245,29 @@ public class MansionPrototype : MonoBehaviour
         RefreshHUD();
     }
 
-    void TickDayTransition(float seconds)
+    IEnumerator TickDayTransition(float seconds)
     {
         transitionElapsed += Mathf.Max(0f, seconds);
         const float fadeOut = .6f, holdUntil = 1.4f, finishedAt = 2f;
         if (transitionElapsed < fadeOut)
         {
             dayTransition.alpha = Mathf.SmoothStep(0f, 1f, transitionElapsed / fadeOut);
-            return;
+            yield return null;
         }
         // Change the scene's story state only once it is completely hidden.
         if (Day == 1)
         {
             Day = 2;
-            gameManager.nightTime = false;
+            gameManager.nightTransition();
+            yield return new WaitForSeconds(10f);
+            gameManager.dayTransition();
             gameManager.numberOfActions = 0;
             RefreshNPCLabels(); RefreshHUD();
             transitionTitle.alpha = 1f;
         }
         dayTransition.alpha = transitionElapsed < holdUntil ? 1f
             : 1f - Mathf.SmoothStep(0f, 1f, (transitionElapsed - holdUntil) / (finishedAt - holdUntil));
-        if (transitionElapsed < finishedAt) return;
+        if (transitionElapsed < finishedAt) yield return null;
         dayTransition.gameObject.SetActive(false);
         IsTransitioning = false;
         RefreshObjective();

@@ -500,7 +500,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!136 &200368034
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -827,6 +827,7 @@ MonoBehaviour:
   nightPlane: {fileID: 0}
   NPCDialog: {fileID: 2001003356}
   player: {fileID: 1658626303}
+  enemyAI: {fileID: 200368035}
   choosingSuspect: 0
   scriptedPrototype: 1
 --- !u!4 &285930910
