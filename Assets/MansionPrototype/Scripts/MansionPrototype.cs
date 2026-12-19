@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -191,7 +192,7 @@ public class MansionPrototype : MonoBehaviour
         }
         if (IsTransitioning)
         {
-            TickDayTransition(Time.unscaledDeltaTime);
+            StartCoroutine(TickDayTransition(Time.unscaledDeltaTime));
             return;
         }
         if (journal.BlocksWorldInput) return;

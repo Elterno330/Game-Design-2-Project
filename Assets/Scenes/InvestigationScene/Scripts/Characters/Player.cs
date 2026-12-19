@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 
 public class Player : MonoBehaviour
 {
+    public Transform NightCameraTransform;
     public bool walkIn3D = false;
     public float moveSpeed = 10f;
     Rigidbody rb;
@@ -21,6 +22,7 @@ public class Player : MonoBehaviour
 
     void Update()
     {
+        /*
         if (inputLocked) return;
         var keyboard = Keyboard.current;
         if (walkIn3D)
@@ -79,6 +81,7 @@ public class Player : MonoBehaviour
                 gameManager.checkAccusation("Elara");
             }
         }
+        */
     }
 
     void FixedUpdate()
@@ -125,32 +128,59 @@ public class Player : MonoBehaviour
         }
         else if (gameManager.nightTime == true)
         {
-            Vector3 movement = Vector3.zero;
+            Vector3 cameraForward = NightCameraTransform.forward;
+            cameraForward.y = 0f;
+            cameraForward.Normalize();
 
-            // Move forward relative to player's rotation
-            if (Keyboard.current.upArrowKey.isPressed)
-                movement += transform.up;
+            Vector3 cameraRight = NightCameraTransform.right;
+            cameraRight.y = 0f;
+            cameraRight.Normalize();
+            Vector3 direction = Vector3.zero;
+            if (keyboard.wKey.isPressed)
+                direction += cameraForward;
 
-            // Move backward relative to player's rotation
-            if (Keyboard.current.downArrowKey.isPressed)
-                movement -= transform.up;
+            if (keyboard.sKey.isPressed)
+                direction -= cameraForward;
+
+            if (keyboard.aKey.isPressed)
+                direction -= cameraRight;
+
+            if (keyboard.dKey.isPressed)
+                direction += cameraRight;
+
 
             // Rotate left
             if (Keyboard.current.leftArrowKey.isPressed)
                 rb.MoveRotation(
-                    rb.rotation * Quaternion.Euler(0f, 0f, 90f * 1.5f * Time.fixedDeltaTime)
+                    rb.rotation * Quaternion.Euler(0f, -90f * 1.5f * Time.fixedDeltaTime, 0f)
                 );
 
             // Rotate right
             if (Keyboard.current.rightArrowKey.isPressed)
                 rb.MoveRotation(
-                    rb.rotation * Quaternion.Euler(0f, 0f, -90f * 1.5f * Time.fixedDeltaTime)
+                    rb.rotation * Quaternion.Euler(0f, 90f * 1.5f * Time.fixedDeltaTime, 0f)
                 );
 
-            movement = movement.normalized;
-
-            rb.linearVelocity = movement * 10f;
+            Vector3 velocity = direction.normalized * moveSpeed;
+            velocity.y = rb.linearVelocity.y;
+            rb.linearVelocity = velocity;
+            return;
         }
+    }
+
+    public void dayTime()
+    {
+        walkIn3D = true;
+        dayCamera.enabled = true;
+        nightCamera.enabled = false;
+        gameManager.nightTime = false;
+    }
+    public void nightTime()
+    {
+        walkIn3D = false;
+        dayCamera.enabled = false;
+        nightCamera.enabled = true;
+        gameManager.nightTime = true;
     }
 
 }
